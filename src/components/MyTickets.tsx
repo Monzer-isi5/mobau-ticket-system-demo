@@ -205,11 +205,33 @@ export default function MyTickets({ employeeName }: MyTicketsProps) {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <p className="py-8 text-center text-sm text-gray-500">
-          {tickets.length === 0
-            ? 'No tickets yet. Use the button above to submit one.'
-            : 'No tickets match this filter.'}
-        </p>
+        tickets.length === 0 ? (
+          <div className="flex flex-col items-center py-14 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
+              <svg className="h-7 w-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <p className="text-sm font-semibold text-gray-900">No tickets yet</p>
+            <p className="mt-1 mb-5 text-sm text-gray-500">Describe your issue and we'll get on it.</p>
+            <button
+              onClick={() => setActiveModal({ type: 'new' })}
+              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+            >
+              Submit your first ticket
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center py-14 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
+              <svg className="h-7 w-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <p className="text-sm font-semibold text-gray-900">No tickets match this filter</p>
+            <p className="mt-1 text-sm text-gray-500">Try selecting a different status tab.</p>
+          </div>
+        )
       ) : (
         <ul className="flex flex-col gap-3">
           {filtered.map((ticket) => (

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { Ticket, TicketStatus, TicketPriority, TicketCategory } from '@/types/ticket';
 import PriorityBadge from '@/components/PriorityBadge';
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface TicketDetailProps {
   ticket: Ticket;
@@ -25,7 +26,7 @@ export default function TicketDetail({ ticket, onUpdate, onDelete }: TicketDetai
   const [notes, setNotes] = useState<string>(ticket.notes ?? '');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const unchanged =
@@ -69,7 +70,7 @@ export default function TicketDetail({ ticket, onUpdate, onDelete }: TicketDetai
     } catch (err) {
       setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to delete ticket.' });
       setDeleting(false);
-      setConfirmDelete(false);
+      setShowDeleteConfirm(false);
     }
   }
 
@@ -171,33 +172,27 @@ export default function TicketDetail({ ticket, onUpdate, onDelete }: TicketDetai
 
       {/* Delete */}
       {onDelete && (
-        <div className="border-t border-gray-100 pt-4">
-          {!confirmDelete ? (
+        <>
+          <div className="border-t border-gray-100 pt-4">
             <button
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => setShowDeleteConfirm(true)}
               className="text-sm font-medium text-red-600 hover:text-red-700"
             >
               Delete ticket
             </button>
-          ) : (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm text-gray-600">This cannot be undone.</span>
-              <button
-                onClick={handleDelete}
-                disabled={deleting}
-                className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
-              >
-                {deleting ? 'Deleting…' : 'Confirm delete'}
-              </button>
-              <button
-                onClick={() => setConfirmDelete(false)}
-                className="text-sm text-gray-500 hover:text-gray-700"
-              >
-                Cancel
-              </button>
-            </div>
+          </div>
+          {showDeleteConfirm && (
+            <ConfirmDialog
+              title="Delete ticket?"
+              message="This ticket will be permanently removed and cannot be recovered."
+              confirmLabel="Delete ticket"
+              destructive
+              loading={deleting}
+              onConfirm={handleDelete}
+              onCancel={() => setShowDeleteConfirm(false)}
+            />
           )}
-        </div>
+        </>
       )}
     </div>
   );
