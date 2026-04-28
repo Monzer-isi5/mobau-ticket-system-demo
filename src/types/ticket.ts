@@ -9,7 +9,7 @@ export interface Ticket {
   status: TicketStatus;
   createdAt: string;
   updatedAt: string;
-  notes: string;
+  notes?: string;
 }
 
 export interface TicketsData {

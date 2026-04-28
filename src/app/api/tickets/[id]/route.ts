@@ -2,15 +2,24 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readTickets, writeTickets } from '@/lib/tickets';
 import type { TicketStatus } from '@/types/ticket';
 
+const VALID_STATUSES: TicketStatus[] = ['open', 'in-progress', 'resolved'];
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const body = await request.json() as {
-    status?: TicketStatus;
-    notes?: string;
-  };
+
+  let body: { status?: TicketStatus; notes?: string };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  if (body.status !== undefined && !VALID_STATUSES.includes(body.status)) {
+    return NextResponse.json({ error: 'Invalid status value' }, { status: 400 });
+  }
 
   const data = readTickets();
   const index = data.tickets.findIndex((t) => t.id === id);
@@ -19,18 +28,15 @@ export async function PATCH(
     return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
   }
 
-  const ticket = data.tickets[index];
+  const updated = {
+    ...data.tickets[index],
+    ...(body.status !== undefined ? { status: body.status } : {}),
+    ...(body.notes !== undefined ? { notes: body.notes } : {}),
+    updatedAt: new Date().toISOString(),
+  };
 
-  if (body.status !== undefined) {
-    ticket.status = body.status;
-  }
-  if (body.notes !== undefined) {
-    ticket.notes = body.notes;
-  }
-  ticket.updatedAt = new Date().toISOString();
-
-  data.tickets[index] = ticket;
+  data.tickets[index] = updated;
   writeTickets(data);
 
-  return NextResponse.json(ticket);
+  return NextResponse.json(updated);
 }

@@ -4,7 +4,7 @@ import type { Ticket } from '@/types/ticket';
 
 export async function GET(request: NextRequest) {
   const data = readTickets();
-  const { searchParams } = new URL(request.url);
+  const { searchParams } = request.nextUrl;
   const submittedBy = searchParams.get('submittedBy');
 
   let tickets: Ticket[] = data.tickets;
@@ -20,11 +20,19 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json() as {
-    title: string;
-    description: string;
-    submittedBy: string;
-  };
+  let body: { title: string; description: string; submittedBy: string };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  if (!body.title || !body.description || !body.submittedBy) {
+    return NextResponse.json(
+      { error: 'title, description, and submittedBy are required' },
+      { status: 400 }
+    );
+  }
 
   const data = readTickets();
   const now = new Date().toISOString();
@@ -38,7 +46,6 @@ export async function POST(request: NextRequest) {
     status: 'open',
     createdAt: now,
     updatedAt: now,
-    notes: '',
   };
 
   data.tickets.push(newTicket);
