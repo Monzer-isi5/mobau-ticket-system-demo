@@ -98,7 +98,7 @@ export default function TicketDetail({ ticket, onUpdate }: TicketDetailProps) {
       <div className="flex items-center gap-3">
         <button
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || (status === ticket.status && notes === (ticket.notes ?? ''))}
           className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? 'Saving...' : 'Save'}
@@ -106,6 +106,7 @@ export default function TicketDetail({ ticket, onUpdate }: TicketDetailProps) {
 
         {message && (
           <p
+            role={message.type === 'success' ? 'status' : 'alert'}
             className={`text-sm font-medium ${
               message.type === 'success' ? 'text-green-600' : 'text-red-600'
             }`}

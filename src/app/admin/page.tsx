@@ -44,7 +44,15 @@ export default function AdminPage() {
           {loading ? (
             <p className="py-8 text-center text-sm text-gray-500">Loading tickets...</p>
           ) : error ? (
-            <p className="py-8 text-center text-sm text-red-600">{error}</p>
+            <div className="py-8 text-center">
+              <p className="text-sm text-red-600">{error}</p>
+              <button
+                onClick={fetchTickets}
+                className="mt-3 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              >
+                Retry
+              </button>
+            </div>
           ) : (
             <TicketTable tickets={tickets} onUpdate={handleUpdate} />
           )}

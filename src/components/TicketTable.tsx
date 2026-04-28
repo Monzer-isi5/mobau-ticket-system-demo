@@ -41,10 +41,12 @@ export default function TicketTable({ tickets, onUpdate }: TicketTableProps) {
   return (
     <div>
       {/* Filter tabs */}
-      <div className="mb-4 flex gap-1 border-b border-gray-200">
+      <div role="tablist" className="mb-4 flex gap-1 border-b border-gray-200">
         {TABS.map((tab) => (
           <button
             key={tab.value}
+            role="tab"
+            aria-selected={activeTab === tab.value}
             onClick={() => {
               setActiveTab(tab.value);
               setExpandedId(null);
@@ -67,11 +69,11 @@ export default function TicketTable({ tickets, onUpdate }: TicketTableProps) {
           <table className="min-w-full divide-y divide-gray-200 text-sm">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600">#</th>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600">Title</th>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600">Submitted By</th>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600">Status</th>
-                <th className="px-4 py-3 text-left font-semibold text-gray-600">Date</th>
+                <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">#</th>
+                <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Title</th>
+                <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Submitted By</th>
+                <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Status</th>
+                <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Date</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 bg-white">
@@ -86,6 +88,15 @@ export default function TicketTable({ tickets, onUpdate }: TicketTableProps) {
                   <React.Fragment key={ticket.id}>
                     <tr
                       onClick={() => handleRowClick(ticket.id)}
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={isExpanded}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleRowClick(ticket.id);
+                        }
+                      }}
                       className={`cursor-pointer transition-colors hover:bg-gray-50 ${
                         isExpanded ? 'bg-blue-50 hover:bg-blue-50' : ''
                       }`}
@@ -105,7 +116,7 @@ export default function TicketTable({ tickets, onUpdate }: TicketTableProps) {
                     {isExpanded && (
                       <tr>
                         <td colSpan={5} className="bg-gray-50 px-4 py-4">
-                          <TicketDetail ticket={ticket} onUpdate={handleUpdate} />
+                          <TicketDetail key={ticket.id} ticket={ticket} onUpdate={handleUpdate} />
                         </td>
                       </tr>
                     )}
