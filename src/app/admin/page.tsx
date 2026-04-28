@@ -3,11 +3,14 @@
 import { useEffect, useState } from 'react';
 import type { Ticket } from '@/types/ticket';
 import TicketTable from '@/components/TicketTable';
+import Modal from '@/components/Modal';
+import TicketForm from '@/components/TicketForm';
 
 export default function AdminPage() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showNewTicket, setShowNewTicket] = useState(false);
 
   async function fetchTickets() {
     try {
@@ -22,12 +25,14 @@ export default function AdminPage() {
     }
   }
 
-  useEffect(() => {
-    fetchTickets();
-  }, []);
+  useEffect(() => { fetchTickets(); }, []);
 
   function handleUpdate(updated: Ticket) {
     setTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+  }
+
+  function handleDelete(id: string) {
+    setTickets((prev) => prev.filter((t) => t.id !== id));
   }
 
   return (
@@ -54,10 +59,26 @@ export default function AdminPage() {
               </button>
             </div>
           ) : (
-            <TicketTable tickets={tickets} onUpdate={handleUpdate} />
+            <TicketTable
+              tickets={tickets}
+              onUpdate={handleUpdate}
+              onDelete={handleDelete}
+              onNewTicket={() => setShowNewTicket(true)}
+            />
           )}
         </div>
       </div>
+
+      {showNewTicket && (
+        <Modal title="New Ticket" onClose={() => setShowNewTicket(false)}>
+          <TicketForm
+            onSuccess={() => {
+              setShowNewTicket(false);
+              fetchTickets();
+            }}
+          />
+        </Modal>
+      )}
     </div>
   );
 }
