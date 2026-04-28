@@ -20,7 +20,8 @@ const statusConfig: Record<TicketStatus, { label: string; className: string }> =
 };
 
 export default function StatusBadge({ status }: StatusBadgeProps) {
-  const { label, className } = statusConfig[status];
+  const config = statusConfig[status] ?? { label: status, className: 'bg-gray-100 text-gray-700' };
+  const { label, className } = config;
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${className}`}

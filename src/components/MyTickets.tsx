@@ -31,7 +31,7 @@ export default function MyTickets() {
       }
 
       const data = await res.json();
-      setTickets(data.tickets ?? data);
+      setTickets(data.tickets);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Something went wrong.');
       setTickets(null);
@@ -51,7 +51,9 @@ export default function MyTickets() {
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={handleSearch} className="flex gap-2">
+        <label htmlFor="my-tickets-name" className="sr-only">Your name</label>
         <input
+          id="my-tickets-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
