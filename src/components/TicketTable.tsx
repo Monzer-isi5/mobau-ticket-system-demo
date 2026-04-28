@@ -12,7 +12,6 @@ interface TicketTableProps {
   tickets: Ticket[];
   onUpdate: (updated: Ticket) => void;
   onDelete: (id: string) => void;
-  onNewTicket: () => void;
 }
 
 type FilterTab = 'all' | TicketStatus;
@@ -27,7 +26,7 @@ const STATUS_TABS: { label: string; value: FilterTab }[] = [
 
 const PRIORITY_ORDER: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
 
-export default function TicketTable({ tickets, onUpdate, onDelete, onNewTicket }: TicketTableProps) {
+export default function TicketTable({ tickets, onUpdate, onDelete }: TicketTableProps) {
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [categoryFilter, setCategoryFilter] = useState<TicketCategory | 'all'>('all');
   const [search, setSearch] = useState('');
@@ -132,12 +131,6 @@ export default function TicketTable({ tickets, onUpdate, onDelete, onNewTicket }
           <option value="oldest">Oldest first</option>
           <option value="priority">By priority</option>
         </select>
-        <button
-          onClick={onNewTicket}
-          className="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-        >
-          + New Ticket
-        </button>
       </div>
 
       {/* Table */}

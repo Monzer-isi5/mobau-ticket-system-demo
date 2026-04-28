@@ -6,6 +6,49 @@ import TicketTable from '@/components/TicketTable';
 import Modal from '@/components/Modal';
 import TicketForm from '@/components/TicketForm';
 
+function TableSkeleton() {
+  return (
+    <div className="animate-pulse">
+      {/* Status tabs */}
+      <div className="mb-4 flex gap-1 rounded-lg bg-gray-100 p-1">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="flex-1 rounded-md py-1.5">
+            <div className="mx-auto h-4 w-14 rounded bg-gray-200" />
+          </div>
+        ))}
+      </div>
+      {/* Search row */}
+      <div className="mb-4 flex gap-2">
+        <div className="h-8 flex-1 rounded-md bg-gray-200" />
+        <div className="h-8 w-36 rounded-md bg-gray-200" />
+        <div className="h-8 w-32 rounded-md bg-gray-200" />
+      </div>
+      {/* Table */}
+      <div className="overflow-hidden rounded-lg border border-gray-200">
+        <div className="bg-gray-50 px-4 py-3">
+          <div className="flex gap-6">
+            {[6, 40, 28, 16, 20, 14].map((w, i) => (
+              <div key={i} className={`h-4 w-${w} rounded bg-gray-200`} />
+            ))}
+          </div>
+        </div>
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="border-t border-gray-100 px-4 py-3">
+            <div className="flex items-center gap-6">
+              <div className="h-4 w-6 rounded bg-gray-200" />
+              <div className="h-4 w-40 rounded bg-gray-200" />
+              <div className="h-4 w-28 rounded bg-gray-200" />
+              <div className="h-5 w-16 rounded-full bg-gray-200" />
+              <div className="h-5 w-20 rounded-full bg-gray-200" />
+              <div className="h-4 w-14 rounded bg-gray-200" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
@@ -13,6 +56,7 @@ export default function AdminPage() {
   const [showNewTicket, setShowNewTicket] = useState(false);
 
   async function fetchTickets() {
+    setError(null);
     try {
       const res = await fetch('/api/tickets');
       if (!res.ok) throw new Error(`Failed to fetch tickets (${res.status})`);
@@ -36,18 +80,30 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-gray-900">IT Dashboard</h1>
-          <p className="mt-1 text-base text-gray-500">Manage support tickets</p>
+    <div>
+      {/* Dark header band */}
+      <div className="bg-slate-800">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-white">IT Dashboard</h1>
+              <p className="mt-0.5 text-sm text-slate-400">Manage and resolve support tickets</p>
+            </div>
+            <button
+              onClick={() => setShowNewTicket(true)}
+              className="rounded-md border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50"
+            >
+              + New Ticket
+            </button>
+          </div>
         </div>
+      </div>
 
-        {/* Content */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      {/* Content card — slightly overlaps header */}
+      <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:px-8">
+        <div className="-mt-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
           {loading ? (
-            <p className="py-8 text-center text-sm text-gray-500">Loading tickets...</p>
+            <TableSkeleton />
           ) : error ? (
             <div className="py-8 text-center">
               <p className="text-sm text-red-600">{error}</p>
@@ -63,7 +119,6 @@ export default function AdminPage() {
               tickets={tickets}
               onUpdate={handleUpdate}
               onDelete={handleDelete}
-              onNewTicket={() => setShowNewTicket(true)}
             />
           )}
         </div>

@@ -25,6 +25,31 @@ const CATEGORY_LABELS: Record<TicketCategory, string> = {
   other: 'Other',
 };
 
+const PRIORITY_BORDER: Record<TicketPriority, string> = {
+  critical: 'border-l-red-500',
+  high:     'border-l-orange-500',
+  medium:   'border-l-blue-400',
+  low:      'border-l-gray-300',
+};
+
+function TicketCardSkeleton() {
+  return (
+    <div className="animate-pulse rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="h-3 w-5 rounded bg-gray-200" />
+          <div className="h-4 w-48 rounded bg-gray-200" />
+          <div className="h-5 w-14 rounded-full bg-gray-200" />
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="h-5 w-20 rounded-full bg-gray-200" />
+          <div className="h-3 w-10 rounded bg-gray-200" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 type ActiveModal = { type: 'new' } | { type: 'edit'; ticket: Ticket };
 
 interface EditForm {
@@ -169,7 +194,9 @@ export default function MyTickets({ employeeName }: MyTicketsProps) {
 
       {/* Ticket list */}
       {loading ? (
-        <p className="py-8 text-center text-sm text-gray-500">Loading tickets…</p>
+        <ul className="flex flex-col gap-3">
+          {[...Array(3)].map((_, i) => <li key={i}><TicketCardSkeleton /></li>)}
+        </ul>
       ) : fetchError ? (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3">
           <p className="text-sm text-red-700">{fetchError}</p>
@@ -189,7 +216,7 @@ export default function MyTickets({ employeeName }: MyTicketsProps) {
             <li key={ticket.id}>
               <button
                 onClick={() => openEditModal(ticket)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                className={`w-full rounded-xl border border-gray-200 border-l-4 ${PRIORITY_BORDER[ticket.priority ?? 'medium']} bg-white px-5 py-4 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
