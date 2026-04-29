@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { scrypt, randomBytes, createHmac } from 'crypto';
+import { scrypt, randomBytes, createHmac, timingSafeEqual } from 'crypto';
 import { promisify } from 'util';
 
 const scryptAsync = promisify(scrypt);
@@ -32,7 +32,9 @@ export async function hashPassword(password: string): Promise<{ hash: string; sa
 
 export async function verifyPassword(password: string, hash: string, salt: string): Promise<boolean> {
   const derived = (await scryptAsync(password, salt, 64)) as Buffer;
-  return derived.toString('hex') === hash;
+  const hashBuf = Buffer.from(hash, 'hex');
+  if (derived.length !== hashBuf.length) return false;
+  return timingSafeEqual(derived, hashBuf);
 }
 
 let _secret: string | null = null;
