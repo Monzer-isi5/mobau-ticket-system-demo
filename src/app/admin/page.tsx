@@ -5,6 +5,7 @@ import type { Ticket } from '@/types/ticket';
 import TicketTable from '@/components/TicketTable';
 import Modal from '@/components/Modal';
 import TicketForm from '@/components/TicketForm';
+import AdminGuard from '@/components/AdminGuard';
 
 function TableSkeleton() {
   return (
@@ -80,6 +81,7 @@ export default function AdminPage() {
   }
 
   return (
+    <AdminGuard>
     <div>
       {/* Dark header band */}
       <div className="bg-slate-800">
@@ -95,6 +97,20 @@ export default function AdminPage() {
             >
               + New Ticket
             </button>
+          </div>
+
+          {/* Stats bar */}
+          <div className="mt-5 grid grid-cols-3 gap-3">
+            {[
+              { label: 'Open', count: tickets.filter((t) => t.status === 'open').length, color: 'text-red-300' },
+              { label: 'In Progress', count: tickets.filter((t) => t.status === 'in-progress').length, color: 'text-yellow-300' },
+              { label: 'Resolved', count: tickets.filter((t) => t.status === 'resolved').length, color: 'text-emerald-300' },
+            ].map(({ label, count, color }) => (
+              <div key={label} className="rounded-lg bg-white/10 px-4 py-3 text-center">
+                <p className={`text-2xl font-bold ${loading ? 'text-slate-500' : color}`}>{loading ? '—' : count}</p>
+                <p className="mt-0.5 text-xs text-slate-400">{label}</p>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -135,5 +151,6 @@ export default function AdminPage() {
         </Modal>
       )}
     </div>
+    </AdminGuard>
   );
 }
