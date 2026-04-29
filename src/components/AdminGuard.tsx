@@ -27,6 +27,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
       }
       setVerified(true);
     } catch {
+      localStorage.removeItem('admin_session');
       router.replace('/admin/login');
     }
   }, [router]);
