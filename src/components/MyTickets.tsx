@@ -13,7 +13,9 @@ type Filter = 'all' | TicketStatus;
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'open', label: 'Open' },
+  { value: 'assigned', label: 'Assigned' },
   { value: 'in-progress', label: 'In Progress' },
+  { value: 'waiting-on-external', label: 'Waiting' },
   { value: 'resolved', label: 'Resolved' },
 ];
 
@@ -72,6 +74,7 @@ export default function MyTickets({ employeeName }: MyTicketsProps) {
 
   const [editForm, setEditForm] = useState<EditForm | null>(null);
   const [saving, setSaving] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const fetchTickets = useCallback(async () => {
@@ -111,6 +114,30 @@ export default function MyTickets({ employeeName }: MyTicketsProps) {
     setSaveMessage(null);
   }
 
+  async function handleReopen(ticketId: string) {
+    setReopening(true);
+    setSaveMessage(null);
+    try {
+      const res = await fetch(`/api/tickets/${ticketId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'open' }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error ?? `Request failed with status ${res.status}`);
+      }
+      const updated: Ticket = await res.json();
+      setTickets((prev) => prev.map((t) => (t.id === ticketId ? updated : t)));
+      setActiveModal({ type: 'edit', ticket: updated });
+      setSaveMessage({ type: 'success', text: 'Ticket reopened.' });
+    } catch (err) {
+      setSaveMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to reopen.' });
+    } finally {
+      setReopening(false);
+    }
+  }
+
   async function handleSaveEdit(ticketId: string) {
     if (!editForm) return;
     setSaving(true);
@@ -139,7 +166,9 @@ export default function MyTickets({ employeeName }: MyTicketsProps) {
   const statusCounts: Record<Filter, number> = {
     all: tickets.length,
     open: tickets.filter((t) => t.status === 'open').length,
+    assigned: tickets.filter((t) => t.status === 'assigned').length,
     'in-progress': tickets.filter((t) => t.status === 'in-progress').length,
+    'waiting-on-external': tickets.filter((t) => t.status === 'waiting-on-external').length,
     resolved: tickets.filter((t) => t.status === 'resolved').length,
   };
 
@@ -358,14 +387,23 @@ export default function MyTickets({ employeeName }: MyTicketsProps) {
             )}
 
             {/* Actions */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={() => handleSaveEdit(editTicket.id)}
-                disabled={saving || !hasChanges || !editForm.title.trim() || !editForm.description.trim()}
+                disabled={saving || reopening || !hasChanges || !editForm.title.trim() || !editForm.description.trim()}
                 className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? 'Saving…' : 'Save Changes'}
               </button>
+              {editTicket.status === 'resolved' && (
+                <button
+                  onClick={() => handleReopen(editTicket.id)}
+                  disabled={reopening || saving}
+                  className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {reopening ? 'Reopening…' : 'Reopen ticket'}
+                </button>
+              )}
               {saveMessage && (
                 <p
                   role={saveMessage.type === 'success' ? 'status' : 'alert'}

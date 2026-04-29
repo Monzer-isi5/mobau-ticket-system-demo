@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readTickets, writeTickets } from '@/lib/tickets';
-import type { TicketStatus, TicketPriority, TicketCategory } from '@/types/ticket';
+import type { TicketStatus, TicketPriority, TicketCategory, TicketType } from '@/types/ticket';
 
-const VALID_STATUSES: TicketStatus[] = ['open', 'in-progress', 'resolved'];
+const VALID_STATUSES: TicketStatus[] = ['open', 'assigned', 'in-progress', 'waiting-on-external', 'resolved'];
 const VALID_PRIORITIES: TicketPriority[] = ['low', 'medium', 'high', 'critical'];
 const VALID_CATEGORIES: TicketCategory[] = ['hardware', 'software', 'network', 'access', 'other'];
+const VALID_TICKET_TYPES: TicketType[] = ['incident', 'request'];
 
 export async function PATCH(
   request: NextRequest,
@@ -19,6 +20,14 @@ export async function PATCH(
     description?: string;
     priority?: TicketPriority;
     category?: TicketCategory;
+    ticketType?: TicketType;
+    team?: string;
+    assignee?: string;
+    dueDate?: string;
+    subCategory?: string;
+    resolution?: string;
+    extRefId?: string;
+    isEscalation?: boolean;
   };
   try {
     body = await request.json();
@@ -34,6 +43,9 @@ export async function PATCH(
   }
   if (body.category !== undefined && !VALID_CATEGORIES.includes(body.category)) {
     return NextResponse.json({ error: 'Invalid category value' }, { status: 400 });
+  }
+  if (body.ticketType !== undefined && !VALID_TICKET_TYPES.includes(body.ticketType)) {
+    return NextResponse.json({ error: 'Invalid ticketType value' }, { status: 400 });
   }
   if (body.title !== undefined && (typeof body.title !== 'string' || !body.title.trim())) {
     return NextResponse.json({ error: 'Title must be a non-empty string' }, { status: 400 });
@@ -57,6 +69,14 @@ export async function PATCH(
     ...(body.description !== undefined ? { description: body.description.trim() } : {}),
     ...(body.priority !== undefined ? { priority: body.priority } : {}),
     ...(body.category !== undefined ? { category: body.category } : {}),
+    ...(body.ticketType !== undefined ? { ticketType: body.ticketType } : {}),
+    ...(body.team !== undefined ? { team: body.team } : {}),
+    ...(body.assignee !== undefined ? { assignee: body.assignee } : {}),
+    ...(body.dueDate !== undefined ? { dueDate: body.dueDate } : {}),
+    ...(body.subCategory !== undefined ? { subCategory: body.subCategory } : {}),
+    ...(body.resolution !== undefined ? { resolution: body.resolution } : {}),
+    ...(body.extRefId !== undefined ? { extRefId: body.extRefId } : {}),
+    ...(body.isEscalation !== undefined ? { isEscalation: body.isEscalation } : {}),
     updatedAt: new Date().toISOString(),
   };
 

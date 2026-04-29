@@ -9,9 +9,17 @@ const statusConfig: Record<TicketStatus, { label: string; className: string }> =
     label: 'Open',
     className: 'bg-gray-100 text-gray-700',
   },
+  assigned: {
+    label: 'Assigned',
+    className: 'bg-blue-100 text-blue-700',
+  },
   'in-progress': {
     label: 'In Progress',
     className: 'bg-yellow-100 text-yellow-700',
+  },
+  'waiting-on-external': {
+    label: 'Waiting on External',
+    className: 'bg-orange-100 text-orange-700',
   },
   resolved: {
     label: 'Resolved',

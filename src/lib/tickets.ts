@@ -15,7 +15,6 @@ export function readTickets(): TicketsData {
     const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8')) as { nextTicketNumber: number; tickets: RawTicket[] };
     return {
       nextTicketNumber: raw.nextTicketNumber,
-      // Backfill defaults for tickets created before priority/category were added
       tickets: raw.tickets.map((t): Ticket => ({
         ...t,
         priority: t.priority ?? 'medium',

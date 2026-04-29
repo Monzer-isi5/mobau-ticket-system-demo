@@ -21,7 +21,9 @@ type SortOrder = 'newest' | 'oldest' | 'priority';
 const STATUS_TABS: { label: string; value: FilterTab }[] = [
   { label: 'All', value: 'all' },
   { label: 'Open', value: 'open' },
+  { label: 'Assigned', value: 'assigned' },
   { label: 'In Progress', value: 'in-progress' },
+  { label: 'Waiting', value: 'waiting-on-external' },
   { label: 'Resolved', value: 'resolved' },
 ];
 
@@ -43,7 +45,9 @@ export default function TicketTable({ tickets, onUpdate, onDelete }: TicketTable
   const statusCounts: Record<FilterTab, number> = {
     all: tickets.length,
     open: tickets.filter((t) => t.status === 'open').length,
+    assigned: tickets.filter((t) => t.status === 'assigned').length,
     'in-progress': tickets.filter((t) => t.status === 'in-progress').length,
+    'waiting-on-external': tickets.filter((t) => t.status === 'waiting-on-external').length,
     resolved: tickets.filter((t) => t.status === 'resolved').length,
   };
 
@@ -107,6 +111,33 @@ export default function TicketTable({ tickets, onUpdate, onDelete }: TicketTable
     }
   }
 
+  function exportCSV() {
+    const headers = ['#', 'Title', 'Submitted By', 'Team', 'Assignee', 'Type', 'Status', 'Priority', 'Category', 'Due Date', 'Created', 'Notes'];
+    const escape = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = filtered.map((t) => [
+      t.ticketNumber,
+      escape(t.title),
+      escape(t.submittedBy),
+      escape(t.team ?? ''),
+      escape(t.assignee ?? ''),
+      t.ticketType ?? '',
+      t.status,
+      t.priority ?? 'medium',
+      t.category ?? 'other',
+      t.dueDate ?? '',
+      new Date(t.createdAt).toLocaleDateString('en-US'),
+      escape(t.notes ?? ''),
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tickets-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function handleBulkResolve() {
     setBulkLoading(true);
     try {
@@ -167,7 +198,7 @@ export default function TicketTable({ tickets, onUpdate, onDelete }: TicketTable
       </div>
 
       {/* Search + filters row */}
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap gap-2 items-center">
         <input
           type="search"
           aria-label="Search tickets"
@@ -199,6 +230,14 @@ export default function TicketTable({ tickets, onUpdate, onDelete }: TicketTable
           <option value="oldest">Oldest first</option>
           <option value="priority">By priority</option>
         </select>
+        <button
+          onClick={exportCSV}
+          disabled={filtered.length === 0}
+          title="Export current view to CSV"
+          className="ml-auto rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+        >
+          ↓ Export CSV
+        </button>
       </div>
 
       {/* Bulk action bar */}
@@ -273,6 +312,7 @@ export default function TicketTable({ tickets, onUpdate, onDelete }: TicketTable
                 <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">#</th>
                 <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Title</th>
                 <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Submitted By</th>
+                <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Team</th>
                 <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Priority</th>
                 <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Status</th>
                 <th scope="col" className="px-4 py-3 text-left font-semibold text-gray-600">Date</th>
@@ -303,6 +343,7 @@ export default function TicketTable({ tickets, onUpdate, onDelete }: TicketTable
                   <td className="whitespace-nowrap px-4 py-3 font-mono text-gray-500">{ticket.ticketNumber}</td>
                   <td className="px-4 py-3 font-medium text-gray-900">{ticket.title}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-gray-600">{ticket.submittedBy}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-gray-500">{ticket.team ?? <span className="text-gray-300">—</span>}</td>
                   <td className="whitespace-nowrap px-4 py-3"><PriorityBadge priority={ticket.priority ?? 'medium'} /></td>
                   <td className="whitespace-nowrap px-4 py-3"><StatusBadge status={ticket.status} /></td>
                   <td className="whitespace-nowrap px-4 py-3 text-gray-500">

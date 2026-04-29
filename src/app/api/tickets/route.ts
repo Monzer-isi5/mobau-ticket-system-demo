@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readTickets, writeTickets } from '@/lib/tickets';
-import type { Ticket, TicketPriority, TicketCategory } from '@/types/ticket';
+import type { Ticket, TicketPriority, TicketCategory, TicketType } from '@/types/ticket';
 
 const VALID_PRIORITIES: TicketPriority[] = ['low', 'medium', 'high', 'critical'];
 const VALID_CATEGORIES: TicketCategory[] = ['hardware', 'software', 'network', 'access', 'other'];
+const VALID_TICKET_TYPES: TicketType[] = ['incident', 'request'];
 
 export async function GET(request: NextRequest) {
   const data = readTickets();
@@ -29,6 +30,14 @@ export async function POST(request: NextRequest) {
     submittedBy: string;
     priority?: TicketPriority;
     category?: TicketCategory;
+    ticketType?: TicketType;
+    team?: string;
+    assignee?: string;
+    dueDate?: string;
+    subCategory?: string;
+    resolution?: string;
+    extRefId?: string;
+    isEscalation?: boolean;
   };
   try {
     body = await request.json();
@@ -48,6 +57,9 @@ export async function POST(request: NextRequest) {
   if (body.category !== undefined && !VALID_CATEGORIES.includes(body.category)) {
     return NextResponse.json({ error: 'Invalid category value' }, { status: 400 });
   }
+  if (body.ticketType !== undefined && !VALID_TICKET_TYPES.includes(body.ticketType)) {
+    return NextResponse.json({ error: 'Invalid ticketType value' }, { status: 400 });
+  }
 
   const data = readTickets();
   const now = new Date().toISOString();
@@ -63,6 +75,14 @@ export async function POST(request: NextRequest) {
     category: body.category ?? 'other',
     createdAt: now,
     updatedAt: now,
+    ...(body.ticketType !== undefined ? { ticketType: body.ticketType } : {}),
+    ...(body.team !== undefined ? { team: body.team } : {}),
+    ...(body.assignee !== undefined ? { assignee: body.assignee } : {}),
+    ...(body.dueDate !== undefined ? { dueDate: body.dueDate } : {}),
+    ...(body.subCategory !== undefined ? { subCategory: body.subCategory } : {}),
+    ...(body.resolution !== undefined ? { resolution: body.resolution } : {}),
+    ...(body.extRefId !== undefined ? { extRefId: body.extRefId } : {}),
+    ...(body.isEscalation !== undefined ? { isEscalation: body.isEscalation } : {}),
   };
 
   data.tickets.push(newTicket);

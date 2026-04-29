@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { TicketPriority, TicketCategory } from '@/types/ticket';
+import type { TicketPriority, TicketCategory, TicketType } from '@/types/ticket';
 
 interface FormState {
   name: string;
@@ -9,6 +9,11 @@ interface FormState {
   description: string;
   priority: TicketPriority;
   category: TicketCategory;
+  ticketType: TicketType;
+  subCategory: string;
+  extRefId: string;
+  team: string;
+  assignee: string;
 }
 
 interface TicketFormProps {
@@ -24,6 +29,11 @@ export default function TicketForm({ defaultName = '', nameReadOnly = false, onS
     description: '',
     priority: 'medium',
     category: 'other',
+    ticketType: 'request',
+    subCategory: '',
+    extRefId: '',
+    team: '',
+    assignee: '',
   });
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -51,6 +61,11 @@ export default function TicketForm({ defaultName = '', nameReadOnly = false, onS
           description: form.description,
           priority: form.priority,
           category: form.category,
+          ticketType: form.ticketType,
+          ...(form.subCategory.trim() ? { subCategory: form.subCategory.trim() } : {}),
+          ...(form.extRefId.trim() ? { extRefId: form.extRefId.trim() } : {}),
+          ...(form.team.trim() ? { team: form.team.trim() } : {}),
+          ...(form.assignee.trim() ? { assignee: form.assignee.trim() } : {}),
         }),
       });
 
@@ -61,7 +76,7 @@ export default function TicketForm({ defaultName = '', nameReadOnly = false, onS
 
       const ticket = await res.json();
       setSuccessMessage(`Ticket #${ticket.ticketNumber} submitted successfully!`);
-      setForm({ name: defaultName, title: '', description: '', priority: 'medium', category: 'other' });
+      setForm({ name: defaultName, title: '', description: '', priority: 'medium', category: 'other', ticketType: 'request', subCategory: '', extRefId: '', team: '', assignee: '' });
       onSuccess?.();
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Something went wrong.');
@@ -121,6 +136,15 @@ export default function TicketForm({ defaultName = '', nameReadOnly = false, onS
         />
       </div>
 
+      {/* Ticket Type */}
+      <div className="flex flex-col gap-1">
+        <label htmlFor="ticketType" className="text-sm font-medium text-gray-700">Type</label>
+        <select id="ticketType" name="ticketType" value={form.ticketType} onChange={handleChange} className={selectClass}>
+          <option value="request">Request</option>
+          <option value="incident">Incident</option>
+        </select>
+      </div>
+
       {/* Priority + Category */}
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
@@ -141,6 +165,76 @@ export default function TicketForm({ defaultName = '', nameReadOnly = false, onS
             <option value="access">Access</option>
             <option value="other">Other</option>
           </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="subCategory" className="text-sm font-medium text-gray-700">Subcategory</label>
+          <input
+            id="subCategory"
+            name="subCategory"
+            type="text"
+            value={form.subCategory}
+            onChange={handleChange}
+            placeholder="e.g. Statistics"
+            className={fieldClass}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="extRefId" className="text-sm font-medium text-gray-700">EXT-REF-ID</label>
+          <input
+            id="extRefId"
+            name="extRefId"
+            type="text"
+            value={form.extRefId}
+            onChange={handleChange}
+            placeholder="External reference ID"
+            className={fieldClass}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="team" className="text-sm font-medium text-gray-700">Team</label>
+          <input
+            id="team"
+            name="team"
+            type="text"
+            value={form.team}
+            onChange={handleChange}
+            placeholder="e.g. Infrastructure"
+            className={fieldClass}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="assignee" className="text-sm font-medium text-gray-700">Assignee</label>
+          <input
+            id="assignee"
+            name="assignee"
+            type="text"
+            value={form.assignee}
+            onChange={handleChange}
+            placeholder="IT staff member name"
+            className={fieldClass}
+          />
+        </div>
+      </div>
+
+      {/* Attachments (UI placeholder — upload not yet active) */}
+      <div>
+        <p className="mb-2 text-sm font-medium text-gray-700">Attachments</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(['Attachment 1', 'Attachment 2', 'Attachment 3'] as const).map((label) => (
+            <div
+              key={label}
+              className="flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-gray-300 bg-gray-50 px-4 py-5 text-center"
+            >
+              <p className="text-xs font-medium text-gray-500">{label}</p>
+              <p className="text-xs text-gray-400">Max. file size 15 MB</p>
+              <div className="flex items-center gap-1 text-xs text-gray-400">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+                Attach file
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
