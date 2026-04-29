@@ -1,1 +1,127 @@
-{ "nextTicketNumber": 1, "tickets": [] }
+{
+  "nextTicketNumber": 11,
+  "tickets": [
+    {
+      "id": "a12585eb-f09a-49f0-8b8e-20ddfc2c4113",
+      "ticketNumber": 4,
+      "title": "n8n: validation issue",
+      "description": "n8n error workflow issue.",
+      "submittedBy": "mark john",
+      "status": "in-progress",
+      "createdAt": "2026-04-28T20:46:28.774Z",
+      "updatedAt": "2026-04-28T20:54:07.367Z",
+      "notes": "",
+      "priority": "medium",
+      "category": "other"
+    },
+    {
+      "id": "8cbddfc8-cd61-4ec4-9849-ec106867fa65",
+      "ticketNumber": 5,
+      "title": "Supabase: RLS Issue",
+      "description": "row level security",
+      "submittedBy": "mark john",
+      "status": "open",
+      "createdAt": "2026-04-28T20:53:38.065Z",
+      "updatedAt": "2026-04-28T21:20:50.584Z",
+      "priority": "medium",
+      "category": "software",
+      "notes": ""
+    },
+    {
+      "id": "d7db5840-4f6b-42aa-8fc7-ec71fca4b688",
+      "ticketNumber": 6,
+      "title": "Coolify",
+      "description": "Firewall issue",
+      "submittedBy": "mark john",
+      "status": "resolved",
+      "priority": "high",
+      "category": "access",
+      "createdAt": "2026-04-28T21:49:35.289Z",
+      "updatedAt": "2026-04-29T20:58:43.135Z",
+      "notes": "",
+      "team": "",
+      "assignee": "",
+      "dueDate": "",
+      "subCategory": "",
+      "resolution": "",
+      "extRefId": "",
+      "isEscalation": false
+    },
+    {
+      "id": "9c3dd916-54cd-4613-ba89-7a07b045f206",
+      "ticketNumber": 8,
+      "title": "isi5",
+      "description": "dsfsaca",
+      "submittedBy": "mark john",
+      "status": "assigned",
+      "priority": "critical",
+      "category": "software",
+      "createdAt": "2026-04-29T09:01:39.924Z",
+      "updatedAt": "2026-04-29T20:58:17.509Z",
+      "notes": "",
+      "team": "",
+      "assignee": "",
+      "dueDate": "",
+      "subCategory": "",
+      "resolution": "",
+      "extRefId": "",
+      "isEscalation": false
+    },
+    {
+      "id": "685b85d7-5ad9-4900-88d5-773d6271b7dc",
+      "ticketNumber": 9,
+      "title": "Invoice",
+      "description": "fdad",
+      "submittedBy": "ricky",
+      "status": "waiting-on-external",
+      "priority": "high",
+      "category": "software",
+      "createdAt": "2026-04-29T10:32:34.792Z",
+      "updatedAt": "2026-04-29T20:58:03.989Z",
+      "notes": "",
+      "ticketType": "request",
+      "team": "",
+      "assignee": "mark john",
+      "dueDate": "2026-05-01",
+      "subCategory": "",
+      "resolution": "",
+      "extRefId": "",
+      "isEscalation": false
+    },
+    {
+      "id": "b1885bf2-1cc2-4018-80b2-986a7782af64",
+      "ticketNumber": 10,
+      "title": "wifi",
+      "description": "sdfs",
+      "submittedBy": "mark john",
+      "status": "open",
+      "priority": "low",
+      "category": "other",
+      "createdAt": "2026-04-29T11:16:09.821Z",
+      "updatedAt": "2026-04-29T20:46:44.757Z",
+      "comments": [
+        {
+          "id": "2f633a69-0280-4a90-9147-3686d3a1dabd",
+          "author": "dsf",
+          "text": "dfsfs",
+          "createdAt": "2026-04-29T20:46:02.516Z"
+        },
+        {
+          "id": "6ae92721-ee63-444f-bbd6-f8709c888b31",
+          "author": "mark",
+          "text": "what is this about?",
+          "createdAt": "2026-04-29T20:46:21.630Z"
+        }
+      ],
+      "notes": "",
+      "ticketType": "request",
+      "team": "",
+      "assignee": "",
+      "dueDate": "2026-04-30",
+      "subCategory": "",
+      "resolution": "",
+      "extRefId": "",
+      "isEscalation": false
+    }
+  ]
+}

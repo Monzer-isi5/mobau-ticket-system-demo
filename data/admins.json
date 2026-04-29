@@ -2,8 +2,8 @@
   "admins": [
     {
       "username": "admin",
-      "hash": "ef173db3ffb2ddea8d96462bc3011260b94a8afc6b895bc4d02aaddef521c0db4b6e45a767d366e428cfb7120b7d57b5900d7b52468f6c43e2ddf941fa580ac6",
-      "salt": "7da469ba7bd30e9701e00ae5bf3ddba1"
+      "hash": "1474b8f747f9051ab27ca8e91dedec82247986a9840558d808842c1f6ab783191aef8373e0ae39c9daf0f78837b57ba1ed09bc3d25d0a58481acf83d6ac0b65e",
+      "salt": "784bcffefbda3ff74f4a9b78f8e8677d"
     }
   ]
 }
