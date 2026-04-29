@@ -18,4 +18,4 @@ async function main() {
   console.log('Change these credentials before deploying to production.');
 }
 
-main().catch(console.error);
+main().catch((err) => { console.error(err); process.exit(1); });
