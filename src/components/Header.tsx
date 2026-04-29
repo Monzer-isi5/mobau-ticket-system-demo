@@ -1,10 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 export default function Header() {
   const pathname = usePathname();
+  const router = useRouter();
+  const isAdminArea = pathname.startsWith('/admin') && pathname !== '/admin/login';
+
+  function handleLogout() {
+    localStorage.removeItem('admin_session');
+    router.push('/admin/login');
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white shadow-sm">
@@ -18,29 +25,39 @@ export default function Header() {
             <span className="text-base font-semibold text-gray-900">Helpdesk</span>
           </div>
 
-          {/* Nav links */}
-          <nav className="flex gap-1">
-            <Link
-              href="/"
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                pathname === '/'
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              }`}
-            >
-              Employee Portal
-            </Link>
-            <Link
-              href="/admin"
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                pathname === '/admin'
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-              }`}
-            >
-              IT Admin
-            </Link>
-          </nav>
+          {/* Nav + Logout */}
+          <div className="flex items-center gap-1">
+            <nav className="flex gap-1">
+              <Link
+                href="/"
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  pathname === '/'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                }`}
+              >
+                Employee Portal
+              </Link>
+              <Link
+                href="/admin"
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  pathname === '/admin'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                }`}
+              >
+                IT Admin
+              </Link>
+            </nav>
+            {isAdminArea && (
+              <button
+                onClick={handleLogout}
+                className="ml-3 rounded-md border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              >
+                Logout
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </header>
