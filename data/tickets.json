@@ -1,5 +1,5 @@
 {
-  "nextTicketNumber": 11,
+  "nextTicketNumber": 12,
   "tickets": [
     {
       "id": "a12585eb-f09a-49f0-8b8e-20ddfc2c4113",
@@ -122,6 +122,19 @@
       "resolution": "",
       "extRefId": "",
       "isEscalation": false
+    },
+    {
+      "id": "eae643e9-758a-4d92-985e-58ca99b108a7",
+      "ticketNumber": 11,
+      "title": "ssh issue",
+      "description": "sdfsdfsfsdxdfsdfsf",
+      "submittedBy": "mark john",
+      "status": "open",
+      "priority": "medium",
+      "category": "other",
+      "createdAt": "2026-05-08T10:25:12.516Z",
+      "updatedAt": "2026-05-08T10:25:22.289Z",
+      "ticketType": "request"
     }
   ]
 }

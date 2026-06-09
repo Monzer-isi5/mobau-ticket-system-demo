@@ -44,3 +44,6 @@ data/admins.json
 next-env.d.ts
 .superpowers
 
+# Playwright MCP screenshots and traces
+.playwright-mcp/
+
