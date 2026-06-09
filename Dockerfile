@@ -25,6 +25,7 @@ COPY docker-entrypoint.sh               ./docker-entrypoint.sh
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
     && mkdir -p /app/data \
     && chown -R appuser:appgroup /app \
+    && sed -i 's/\r$//' /app/docker-entrypoint.sh \
     && chmod +x /app/docker-entrypoint.sh
 
 USER appuser
