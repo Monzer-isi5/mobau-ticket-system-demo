@@ -2,7 +2,26 @@
 
 An internal IT helpdesk web app where employees submit support tickets and IT staff manage them.
 
-## Requirements
+## Quick Start (Docker)
+
+No Node.js required — just [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+git clone <repo-url>
+cd <repo-name>
+docker compose up --build
+```
+
+First run takes ~2 minutes. Subsequent runs start in seconds.
+
+- **Employee portal** — [http://localhost:3000](http://localhost:3000)
+- **Admin dashboard** — [http://localhost:3000/admin](http://localhost:3000/admin) — login: `admin` / `admin123`
+
+To stop: `Ctrl+C` then `docker compose down`
+
+---
+
+## Requirements (manual setup)
 
 - [Node.js](https://nodejs.org/) v18 or higher
 
