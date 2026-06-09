@@ -1,6 +1,6 @@
 services:
   app:
-    container_name: ticket-system
+    container_name: mobau-ticket-system-demo
     build: .
     restart: unless-stopped
     ports:
